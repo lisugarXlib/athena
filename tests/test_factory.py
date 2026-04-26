@@ -1,12 +1,12 @@
 import unittest
 from unittest.mock import patch, MagicMock
-from src.agent_graph import get_llm
+from agent_graph import get_llm
 
 class TestLLMFactory(unittest.TestCase):
     """Tests the pluggable LLM factory function by mocking the settings singleton."""
 
-    @patch("src.agent_graph.ChatGoogleGenerativeAI")
-    @patch("src.agent_graph.settings")
+    @patch("agent_graph.ChatGoogleGenerativeAI")
+    @patch("agent_graph.settings")
     def test_get_llm_google(self, mock_settings, mock_google):
         """Verify that provider 'google' returns a Google Generative AI instance."""
         # Setup mock settings
@@ -27,8 +27,8 @@ class TestLLMFactory(unittest.TestCase):
         self.assertEqual(kwargs["google_api_key"], "fake-key")
         self.assertEqual(kwargs["temperature"], 0.5)
 
-    @patch("src.agent_graph.ChatOpenAI")
-    @patch("src.agent_graph.settings")
+    @patch("agent_graph.ChatOpenAI")
+    @patch("agent_graph.settings")
     def test_get_llm_openai(self, mock_settings, mock_openai):
         """Verify that provider 'openai' returns an OpenAI-compatible instance."""
         mock_settings.model_provider = "openai"
@@ -48,7 +48,7 @@ class TestLLMFactory(unittest.TestCase):
         self.assertEqual(kwargs["base_url"], "http://localhost:9000/v1")
         self.assertEqual(kwargs["openai_api_key"], "1234")
 
-    @patch("src.agent_graph.settings")
+    @patch("agent_graph.settings")
     def test_get_llm_invalid(self, mock_settings):
         """Verify that an invalid provider raises a ValueError."""
         mock_settings.model_provider = "invalid"

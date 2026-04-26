@@ -1,7 +1,5 @@
 import logging
 from typing import Annotated, TypedDict, List, Dict, Any
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_openai import ChatOpenAI
 from langchain_core.messages import BaseMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph import StateGraph, START
@@ -9,8 +7,8 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import tools_condition
 from langgraph.checkpoint.memory import MemorySaver
 
-from .tools import athena_tools
-from .config import settings
+from tools import athena_tools
+from config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -19,14 +17,19 @@ class AgentState(TypedDict):
     messages: Annotated[List[BaseMessage], add_messages]
 
 def get_llm():
-    """Factory function to initialize the LLM based on centralized settings."""
+    """
+    Factory function to initialize the LLM based on centralized settings.
+    Uses LAZY IMPORTS to prevent unnecessary SDK initialization/credential checks.
+    """
     if settings.model_provider == "google":
+        from langchain_google_genai import ChatGoogleGenerativeAI
         return ChatGoogleGenerativeAI(
             model=settings.llm_model,
             google_api_key=settings.google_api_key,
             temperature=settings.llm_temperature,
         )
     elif settings.model_provider == "openai":
+        from langchain_openai import ChatOpenAI
         return ChatOpenAI(
             model=settings.llm_model,
             openai_api_key=settings.llm_api_key,
@@ -48,7 +51,6 @@ async def call_model(state: AgentState, config: RunnableConfig):
         lang_reminder = "CHINESE" if has_chinese else "ENGLISH"
         
         # Prepend system instruction and append language reminder
-        # We always refresh the system instruction to allow dynamic prompt updates
         new_messages = [SystemMessage(content=settings.athena_system_prompt)]
         new_messages += [m for m in messages if not isinstance(m, SystemMessage)]
         new_messages += [SystemMessage(content=f"REMINDER: Respond ONLY in {lang_reminder}.")]

@@ -1,12 +1,17 @@
 import os
+import sys
 import traceback
+
+# Add current directory to sys.path to allow top-level imports from within src
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional
 from langchain_core.messages import HumanMessage
 
-from .config import settings
-from .agent_graph import athena_graph
+from config import settings
+from agent_graph import athena_graph
 
 app = FastAPI(
     title="Athena AI Agent Service",

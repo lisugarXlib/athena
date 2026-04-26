@@ -2,7 +2,7 @@ import httpx
 import logging
 from langchain_core.tools import tool
 from typing import Optional, List, Dict, Any
-from .config import settings 
+from config import settings 
 
 logger = logging.getLogger(__name__)
 

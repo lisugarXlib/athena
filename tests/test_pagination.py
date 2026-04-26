@@ -1,7 +1,7 @@
 import unittest
 import asyncio
 from unittest.mock import patch, MagicMock
-from src.tools import search_global_catalog
+from tools import search_global_catalog
 
 class TestPagination(unittest.IsolatedAsyncioTestCase):
     """Verifies pagination logic and messaging in tools."""
