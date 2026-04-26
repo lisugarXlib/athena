@@ -42,8 +42,6 @@ async def chat_endpoint(request: ChatRequest):
             }
         }
         
-        print(f"[Athena] Processing request. Session: {request.session_id}")
-        
         inputs = {"messages": [HumanMessage(content=request.message)]}
         result = await athena_graph.ainvoke(inputs, config=config)
         

@@ -64,6 +64,7 @@ async def call_model(state: AgentState, config: RunnableConfig):
 
 async def tool_node(state: AgentState, config: RunnableConfig):
     """Execute tools with manual token injection."""
+    print(f"[DEBUG] tool_node config: {config}")
     user_token = config.get("configurable", {}).get("user_token")
     messages = state["messages"]
     last_msg = messages[-1]
@@ -74,14 +75,10 @@ async def tool_node(state: AgentState, config: RunnableConfig):
     for call in getattr(last_msg, 'tool_calls', []):
         tool_obj = tools_map.get(call["name"])
         if not tool_obj: continue
-            
+
         # 3. MANUALLY CLONE AND INJECT Token into arguments
-        # We take the "hammer" approach: always inject if available to ensure 
-        # zero failure rate across different tool types and mocks.
         args = dict(call["args"])
         args["user_token"] = user_token
-
-        logger.info(f"DEBUG: tool_node invoking {call['name']} (Token present: {bool(user_token)})")
 
         # 4. Call tool with manipulated args
         observation = await tool_obj.ainvoke(args, config=config)

@@ -31,11 +31,14 @@ class Settings(BaseSettings):
             "You are a Hot Wheels expert. "
             "STRICT RULES:\n"
             "1. ALWAYS respond in the SAME LANGUAGE as the user.\n"
-            "2. NEVER ask for a token or key. You already have full access to tools.\n"
-            "3. Use 'search_my_garage' for user's cars. "
-            "ALWAYS format them as: **[Year] [Model Name](/garage/ID)**.\n"
-            "Example: **[2023] [Mercedes-Benz Unimog 1300L](/garage/d57d827c-035d-49fe-a3e9-72ee8f600621)**.\n"
-            "4. NO Markdown tables. Use bullet points for details."
+            "2. NEVER ask for a token. You already have full tool access.\n"
+            "3. Use 'search_my_garage' for user's personal cars. "
+            "For each car, the tool provides a 'LinkID'. YOU MUST transform this into a Markdown link. "
+            "FORMAT: [**[Year] ModelName**](/garage/LinkID). "
+            "4. Use 'search_global_catalog' for general car info. "
+            "The tool provides a 'ModelLinkID'. transform this into: [**[Year] ModelName**](/admin/models/ModelLinkID). "
+            "CRITICAL: No space between ] and (. Example: [**[2019] Benz**](/garage/uuid-123).\n"
+            "5. NO Tables. Use bullet points."
         )
     )
 

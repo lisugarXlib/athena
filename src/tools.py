@@ -43,7 +43,10 @@ async def search_global_catalog(
                 
                 result = f"### SEARCH_RESULTS ({total_found} total, page {skip//actual_limit_val + 1})\n\n"
                 for car in cars[:actual_limit_val]:
-                    result += f"**[{car['year']}] {car['name']}** (ID: {car.get('id')})\n- Series: {car['series']}\n- Color: {car['color']}\n\n"
+                    result += f"**[{car['year']}] {car['name']}**\n"
+                    result += f"- 🔗 ModelLinkID: {car.get('model_id')}\n"
+                    result += f"- Series: {car['series']}\n"
+                    result += f"- Color: {car['color']}\n\n"
                 
                 if total_found > actual_limit_val:
                     result += f"---\n*NOTE: Only showing {actual_limit_val} items. Ask for 'next page' (skip={skip+actual_limit_val}) to see more.*"
@@ -93,8 +96,11 @@ async def search_my_garage(
                 result = f"### GARAGE_RESULTS ({total_found} total)\n\n"
                 for item in items[:actual_limit_val]:
                     car = item['car']
-                    result += f"**[{car['year']}] {car['name']}** (ID: {item['id']})\n- Qty: {item['quantity']} | Condition: {item['condition']}\n- Color: {car.get('color', 'N/A')}\n\n"
-                
+                    result += f"**[{car['year']}] {car['name']}**\n"
+                    result += f"- 🔗 LinkID: {item['id']}\n"
+                    result += f"- Qty: {item['quantity']} | Condition: {item['condition']}\n"
+                    result += f"- Color: {car.get('color', 'N/A')}\n\n"
+
                 if total_found > actual_limit_val:
                     result += f"---\n*NOTE: Showing {actual_limit_val} of {total_found} items.*"
                 
