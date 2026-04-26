@@ -1,7 +1,7 @@
 import unittest
 import asyncio
 from unittest.mock import patch, MagicMock
-from src.agent.tools import search_global_catalog
+from src.tools import search_global_catalog
 
 class TestPagination(unittest.IsolatedAsyncioTestCase):
     """Verifies pagination logic and messaging in tools."""
@@ -20,7 +20,8 @@ class TestPagination(unittest.IsolatedAsyncioTestCase):
         
         # 3. Assertions
         self.assertIn("SEARCH_RESULTS", result)
-        self.assertIn("NOTE: Only showing 10", result, "Pagination note missing when limit reached!")
+        # Note the asterisks in the real response
+        self.assertIn("*NOTE: Only showing 10 items. There might be more on the next page.*", result)
 
     @patch("httpx.AsyncClient.get")
     async def test_global_catalog_count_mode(self, mock_get):
@@ -34,7 +35,7 @@ class TestPagination(unittest.IsolatedAsyncioTestCase):
         result = await search_global_catalog.ainvoke({"name": "Mustang", "return_only_count": True})
         
         # 3. Assertions
-        self.assertIn("FOUND_COUNT: 50", result)
+        self.assertIn("COUNT_RESULT: 50", result)
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,7 +14,7 @@ def get_token():
         print(f"⚠️ Could not get token from Apollo: {e}")
         return None
 
-def test_scenario(name, message, token=None, expected_lang="cn"):
+def run_scenario(name, message, token=None, expected_lang="cn"):
     print(f"\n🚀 Running Scenario: {name}")
     print(f"💬 Message: '{message}'")
     
@@ -68,13 +68,13 @@ if __name__ == "__main__":
     
     results = []
     # 1. Chinese Totals (Private Garage)
-    results.append(test_scenario("Chinese Garage Count", "我有多少台奔驰 (Benz)？", token=token, expected_lang="cn"))
+    results.append(run_scenario("Chinese Garage Count", "我有多少台奔驰 (Benz)？", token=token, expected_lang="cn"))
     
     # 2. English Totals (Global Catalog)
-    results.append(test_scenario("English Global Count", "How many Mustangs are in the global catalog?", expected_lang="en"))
+    results.append(run_scenario("English Global Count", "How many Mustangs are in the global catalog?", expected_lang="en"))
     
     # 3. Card Formatting Check
-    results.append(test_scenario("Card Layout List", "把我的奔驰列出来", token=token, expected_lang="cn"))
+    results.append(run_scenario("Card Layout List", "把我的奔驰列出来", token=token, expected_lang="cn"))
     
     if all(results):
         print("\n✨ E2E AUDIT SUCCESSFUL! The system behaves correctly across all scenarios.")

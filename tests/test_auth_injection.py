@@ -3,7 +3,7 @@ import asyncio
 from unittest.mock import MagicMock, patch
 from langchain_core.messages import HumanMessage, AIMessage, ToolCall
 from langchain_core.runnables import RunnableConfig
-from src.agent.graph import tool_node
+from src.agent_graph import tool_node
 
 class TestAuthInjection(unittest.IsolatedAsyncioTestCase):
     """Verifies that user_token is correctly injected during graph execution."""
@@ -45,7 +45,7 @@ class TestAuthInjection(unittest.IsolatedAsyncioTestCase):
             
         mock_tool.ainvoke = mock_ainvoke
         
-        with patch("src.agent.graph.athena_tools", [mock_tool]):
+        with patch("src.agent_graph.athena_tools", [mock_tool]):
             result = await tool_node(state, config)
             
             # 4. Assertions
