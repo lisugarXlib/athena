@@ -75,14 +75,17 @@ async def tool_node(state: AgentState, config: RunnableConfig):
         tool_obj = tools_map.get(call["name"])
         if not tool_obj: continue
             
-        # MANUALLY INJECT user_token
+        # 3. MANUALLY CLONE AND INJECT Token into arguments
+        # We take the "hammer" approach: always inject if available to ensure 
+        # zero failure rate across different tool types and mocks.
         args = dict(call["args"])
-        if call["name"] in ["search_my_garage", "get_my_garage_summary"]:
-            args["user_token"] = user_token
-        
-        logger.info(f"Invoking tool {call['name']} (Authenticated: {bool(user_token)})")
+        args["user_token"] = user_token
+
+        logger.info(f"DEBUG: tool_node invoking {call['name']} (Token present: {bool(user_token)})")
+
+        # 4. Call tool with manipulated args
         observation = await tool_obj.ainvoke(args, config=config)
-        
+
         new_messages.append(ToolMessage(
             content=str(observation),
             tool_call_id=call["id"],

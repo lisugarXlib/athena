@@ -3,9 +3,9 @@ from unittest.mock import patch, MagicMock
 from agent_graph import get_llm
 
 class TestLLMFactory(unittest.TestCase):
-    """Tests the pluggable LLM factory function by mocking the settings singleton."""
+    """Tests the pluggable LLM factory function."""
 
-    @patch("agent_graph.ChatGoogleGenerativeAI")
+    @patch("langchain_google_genai.ChatGoogleGenerativeAI")
     @patch("agent_graph.settings")
     def test_get_llm_google(self, mock_settings, mock_google):
         """Verify that provider 'google' returns a Google Generative AI instance."""
@@ -27,7 +27,7 @@ class TestLLMFactory(unittest.TestCase):
         self.assertEqual(kwargs["google_api_key"], "fake-key")
         self.assertEqual(kwargs["temperature"], 0.5)
 
-    @patch("agent_graph.ChatOpenAI")
+    @patch("langchain_openai.ChatOpenAI")
     @patch("agent_graph.settings")
     def test_get_llm_openai(self, mock_settings, mock_openai):
         """Verify that provider 'openai' returns an OpenAI-compatible instance."""

@@ -14,7 +14,8 @@ async def search_global_catalog(
     color: Optional[str] = None,
     skip: int = 0,
     limit: Optional[int] = None,
-    return_only_count: bool = False
+    return_only_count: bool = False,
+    **kwargs # Catch-all for extra arguments like user_token
 ) -> str:
     """
     Search the global Hot Wheels database. 
@@ -42,7 +43,7 @@ async def search_global_catalog(
                 
                 result = f"### SEARCH_RESULTS ({total_found} total, page {skip//actual_limit_val + 1})\n\n"
                 for car in cars[:actual_limit_val]:
-                    result += f"**[{car['year']}] {car['name']}** (ID: {item['id']})\n- Series: {car['series']}\n- Color: {car['color']}\n\n"
+                    result += f"**[{car['year']}] {car['name']}** (ID: {car.get('id')})\n- Series: {car['series']}\n- Color: {car['color']}\n\n"
                 
                 if total_found > actual_limit_val:
                     result += f"---\n*NOTE: Only showing {actual_limit_val} items. Ask for 'next page' (skip={skip+actual_limit_val}) to see more.*"
