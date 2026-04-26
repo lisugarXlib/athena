@@ -43,6 +43,23 @@ def run_scenario(name, message, token=None, expected_lang="cn"):
             print("❌ FAILED: Found <eos> in reply")
             return False
         
+        # 1. GRAMMAR GUARD: Check for valid markdown links
+        import re
+        LINK_REGEX = re.compile(r"\[.*\]\(\/(garage|admin\/models)\/[a-z0-9\-]+\)")
+        
+        # Scenario-specific strict checks
+        if "Card Layout List" in name:
+            if not LINK_REGEX.search(reply):
+                print("❌ FAILED: Card Layout List MUST contain valid Markdown links.")
+                print(f"DEBUG_REPLY: {reply}")
+                return False
+            print("✅ Grammar Guard: Valid links detected in list.")
+        elif any(keyword in reply for keyword in ["/garage/", "/admin/models/", "LinkID"]):
+            if not LINK_REGEX.search(reply):
+                print("❌ FAILED: Broken Markdown link detected in contextual response.")
+                print(f"DEBUG_REPLY: {reply}")
+                return False
+
         if not reply.strip():
             print("❌ FAILED: Empty reply")
             return False
@@ -74,7 +91,7 @@ if __name__ == "__main__":
     results.append(run_scenario("English Global Count", "How many Mustangs are in the global catalog?", expected_lang="en"))
     
     # 3. Card Formatting Check
-    results.append(run_scenario("Card Layout List", "把我的奔驰列出来", token=token, expected_lang="cn"))
+    results.append(run_scenario("Card Layout List", "列出我车库里的所有奔驰（必须包含跳转链接）", token=token, expected_lang="cn"))
     
     if all(results):
         print("\n✨ E2E AUDIT SUCCESSFUL! The system behaves correctly across all scenarios.")
