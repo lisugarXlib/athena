@@ -26,6 +26,7 @@ class TestLLMFactory(unittest.TestCase):
         self.assertEqual(kwargs["model"], "gemini-test")
         self.assertEqual(kwargs["google_api_key"], "fake-key")
         self.assertEqual(kwargs["temperature"], 0.5)
+        self.assertTrue(kwargs.get("streaming", False))
 
     @patch("langchain_openai.ChatOpenAI")
     @patch("agent_graph.settings")
@@ -47,6 +48,7 @@ class TestLLMFactory(unittest.TestCase):
         self.assertEqual(kwargs["model"], "local-model")
         self.assertEqual(kwargs["base_url"], "http://localhost:9000/v1")
         self.assertEqual(kwargs["openai_api_key"], "1234")
+        self.assertTrue(kwargs.get("streaming", False))
 
     @patch("agent_graph.settings")
     def test_get_llm_invalid(self, mock_settings):

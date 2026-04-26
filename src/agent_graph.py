@@ -20,10 +20,10 @@ def get_llm():
     """Factory function with LAZY IMPORTS."""
     if settings.model_provider == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
-        return ChatGoogleGenerativeAI(model=settings.llm_model, google_api_key=settings.google_api_key, temperature=settings.llm_temperature)
+        return ChatGoogleGenerativeAI(model=settings.llm_model, google_api_key=settings.google_api_key, temperature=settings.llm_temperature, streaming=True)
     elif settings.model_provider == "openai":
         from langchain_openai import ChatOpenAI
-        return ChatOpenAI(model=settings.llm_model, openai_api_key=settings.llm_api_key, base_url=settings.llm_base_url, temperature=settings.llm_temperature)
+        return ChatOpenAI(model=settings.llm_model, openai_api_key=settings.llm_api_key, base_url=settings.llm_base_url, temperature=settings.llm_temperature, streaming=True)
     else:
         raise ValueError(f"Unsupported MODEL_PROVIDER: {settings.model_provider}")
 

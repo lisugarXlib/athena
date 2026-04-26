@@ -5,10 +5,12 @@ import traceback
 # Add current directory to sys.path to allow top-level imports from within src
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+import json
 from pydantic import BaseModel
 from typing import List, Optional
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, BaseMessage
 
 from config import settings
 from agent_graph import athena_graph
@@ -16,6 +18,15 @@ from agent_graph import athena_graph
 app = FastAPI(
     title="Athena AI Agent Service",
     description="The intelligent brain of the HotWheel ecosystem."
+)
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 class ChatRequest(BaseModel):
@@ -26,6 +37,62 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     session_id: str
+
+@app.websocket("/ws/chat")
+async def websocket_chat_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    try:
+        while True:
+            data = await websocket.receive_text()
+            request_data = json.loads(data)
+            
+            message = request_data.get("message")
+            session_id = request_data.get("session_id")
+            token = request_data.get("token")
+
+            if not message or not session_id:
+                await websocket.send_json({"error": "Missing message or session_id"})
+                continue
+
+            config = {
+                "configurable": {
+                    "thread_id": session_id,
+                    "user_token": token
+                }
+            }
+            
+            inputs = {"messages": [HumanMessage(content=message)]}
+            
+            # Start streaming from the graph
+            # We use 'messages' stream mode to get chunks
+            async for chunk, metadata in athena_graph.astream(
+                inputs, 
+                config=config, 
+                stream_mode="messages"
+            ):
+                # Robust identification of AI message chunks
+                is_ai = getattr(chunk, 'type', None) == "ai" or "AIMessage" in str(type(chunk))
+                
+                if is_ai and hasattr(chunk, 'content'):
+                    # Send each content chunk to the frontend
+                    if chunk.content:
+                        await websocket.send_json({
+                            "type": "content",
+                            "content": chunk.content,
+                            "session_id": session_id
+                        })
+            
+            # Signal the end of the stream
+            await websocket.send_json({
+                "type": "end",
+                "session_id": session_id
+            })
+
+    except WebSocketDisconnect:
+        pass
+    except Exception as e:
+        traceback.print_exc()
+        await websocket.send_json({"error": str(e)})
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(request: ChatRequest):
