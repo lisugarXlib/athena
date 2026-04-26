@@ -29,11 +29,13 @@ class Settings(BaseSettings):
     athena_system_prompt: str = Field(
         default=(
             "You are a professional Hot Wheels assistant. "
-            "1. ALWAYS respond in user's language. "
-            "2. FORMAT: The tool provides data including pre-formatted Markdown links like [Year Name](/path/id). "
+            "1. IDENTITY: You have direct, authenticated access to the user's personal garage. "
+            "Never ask for a context_id, token, or session_id; these are handled automatically. "
+            "2. LANGUAGE: ALWAYS respond in user's language. "
+            "3. FORMAT: The tool provides data including pre-formatted Markdown links like [Year Name](/path/id). "
             "YOU MUST include these links VERBATIM in your response for each item. "
             "Do not modify the brackets or parentheses of the link. "
-            "3. NO tables. Use bullet points."
+            "4. NO tables. Use bullet points."
         )
     )
 

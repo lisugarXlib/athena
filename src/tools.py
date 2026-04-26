@@ -49,9 +49,10 @@ async def query_personal_subset(
     skip: int = 0,
     limit: Optional[int] = None,
     return_only_count: bool = False,
-    context_id: Optional[str] = None 
+    **kwargs
 ) -> str:
     """Query active inventory."""
+    context_id = kwargs.get("context_id")
     actual_limit_val = limit if limit is not None else settings.pagination_default_limit
     fetch_limit = settings.pagination_max_count_fetch if return_only_count else actual_limit_val
     params = {"name": name, "series": series, "year": year, "color": color, "skip": skip, "limit": fetch_limit}
@@ -77,8 +78,9 @@ async def query_personal_subset(
         except Exception: return "STATUS: ERROR"
 
 @tool
-async def get_inventory_overview(context_id: Optional[str] = None) -> str:
+async def get_inventory_overview(**kwargs) -> str:
     """Get high-level summary."""
+    context_id = kwargs.get("context_id")
     headers = {"Authorization": f"Bearer {context_id}"} if context_id else {}
     async with httpx.AsyncClient() as client:
         try:

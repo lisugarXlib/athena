@@ -8,7 +8,7 @@ class TestMarkdownGrammar(unittest.TestCase):
     
     # Matches [Some Text](/garage/uuid) or [Some Text](/admin/models/uuid)
     # Ensuring NO space between ] and (
-    LINK_REGEX = re.compile(r"\[.*\]\(\/(garage|admin\/models)\/[a-z0-9\-]+\)")
+    LINK_REGEX = re.compile(r"\[[^\]]+\]\(\/(garage|admin\/models)\/[a-z0-9\-]+\)")
 
     def test_link_format_integrity(self):
         """

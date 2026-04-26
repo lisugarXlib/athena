@@ -54,7 +54,7 @@ class TestAuthInjection(unittest.IsolatedAsyncioTestCase):
             
             passed_args = mock_tool.captured_args
             self.assertEqual(passed_args["name"], "Benz")
-            self.assertEqual(passed_args["user_token"], test_token, "Token was not injected into tool arguments!")
+            self.assertEqual(passed_args["context_id"], test_token, "Token was not injected into tool arguments!")
             
             # Ensure the result contains a ToolMessage
             self.assertEqual(len(result["messages"]), 1)
