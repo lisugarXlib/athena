@@ -54,11 +54,15 @@ async def tool_node(state: AgentState, config: RunnableConfig):
         tool_obj = tools_map.get(call["name"])
         if not tool_obj: continue
             
-        # FORCE INJECT token as 'context_id'
+        # Use existing args from model call
         args = dict(call["args"])
-        args["context_id"] = token
         
-        logger.info(f"System: Injected context to {call['name']}")
+        # Explicitly inject token into args if tool expects it
+        if "user_token" in tool_obj.args:
+            args["user_token"] = token
+            logger.info(f"System: Injected user_token into {call['name']} (token present: {bool(token)})")
+        
+        logger.info(f"System: Calling {call['name']} with args: {list(args.keys())}")
         observation = await tool_obj.ainvoke(args, config=config)
         
         new_messages.append(ToolMessage(

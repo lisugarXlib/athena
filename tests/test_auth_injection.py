@@ -41,6 +41,7 @@ class TestAuthInjection(unittest.IsolatedAsyncioTestCase):
         # Proper way to mock an async function that captures arguments
         async def mock_ainvoke(args, config=None):
             mock_tool.captured_args = args
+            mock_tool.captured_config = config
             return "Tool result"
             
         mock_tool.ainvoke = mock_ainvoke
@@ -49,12 +50,17 @@ class TestAuthInjection(unittest.IsolatedAsyncioTestCase):
             result = await tool_node(state, config)
             
             # 4. Assertions
-            # Ensure the tool was called with the INJECTED token
             self.assertTrue(hasattr(mock_tool, "captured_args"), "Tool ainvoke should have been called")
             
             passed_args = mock_tool.captured_args
             self.assertEqual(passed_args["name"], "Benz")
-            self.assertEqual(passed_args["context_id"], test_token, "Token was not injected into tool arguments!")
+            # SHOULD NOT BE IN ARGS ANYMORE
+            self.assertNotIn("context_id", passed_args)
+            
+            # SHOULD BE IN CONFIG
+            passed_config = mock_tool.captured_config
+            token_in_config = passed_config.get("configurable", {}).get("user_token")
+            self.assertEqual(token_in_config, test_token, "Token was not found in the passed config!")
             
             # Ensure the result contains a ToolMessage
             self.assertEqual(len(result["messages"]), 1)
