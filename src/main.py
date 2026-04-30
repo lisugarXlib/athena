@@ -20,10 +20,23 @@ app = FastAPI(
     description="The intelligent brain of the HotWheel ecosystem."
 )
 
-# Add CORS middleware
+# Configure CORS
+origins = []
+
+# Add origins from environment variable (comma separated)
+env_origins = os.getenv("CORS_ORIGINS", "")
+if env_origins:
+    origins.extend([origin.strip() for origin in env_origins.split(",") if origin.strip()])
+else:
+    # Safe defaults for local development
+    origins = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
